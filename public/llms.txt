@@ -1,0 +1,27 @@
+# Talha Bay
+
+> Curious software engineer based in Finland. Builds backend systems and full-stack applications with Go, TypeScript, and PostgreSQL.
+
+## About
+
+Talha Bay is a software engineer based in Finland focused on transactional integrity, clean domain boundaries, and reliable distributed systems.
+
+## Selected Projects
+
+- [foodeli](https://github.com/talhus/foodeli): A modular-monolith food delivery and marketplace platform. Built with Go (Gin) and Next.js App Router, using the Transactional Outbox pattern (`SELECT ... FOR UPDATE SKIP LOCKED`), RabbitMQ-to-SSE real-time notifications, `int64` minor-unit accounting, Redis Lua sliding-window rate limiting, and TyrFintech hosted checkout + webhook integration.
+- [tyr-fintech](https://github.com/talhus/tyr-fintech): A multi-currency digital wallet and B2B payment gateway. Built with Go (Gin) and PostgreSQL (`pgx`) enforcing balanced double-entry bookkeeping, pessimistic `SELECT ... FOR UPDATE` row locks, HTTP `Idempotency-Key` caching, AES-256-GCM field-level encryption, Redis rate limiting, and a durable RabbitMQ webhook dispatcher with exponential backoff and a dead-letter queue.
+- [taskflow](https://github.com/talhus/taskflow): A clean-architecture task and workspace management platform. Built with a Go (Gin) REST API, React 19 frontend, and PostgreSQL 16 (`pgx/v5`, `golang-migrate`), featuring workspace-scoped multi-tier RBAC and JWT access tokens with HttpOnly refresh token rotation.
+
+## Tools
+
+- Languages: Go, TypeScript, C#, JavaScript
+- Backend & Data: PostgreSQL, Redis, RabbitMQ, Gin, Node.js
+- Frontend: React, Next.js, Astro, Tailwind CSS
+- Infrastructure: Linux, Docker, GitHub Actions
+
+## Contact
+
+- Website: https://talhus.dev
+- Email: talhusdev@gmail.com
+- GitHub: https://github.com/talhus
+- LinkedIn: https://www.linkedin.com/in/talhus/

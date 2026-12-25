@@ -8,6 +8,37 @@ const {
 	title = "Talha Bay",
 	description = "Personal homepage of Talha Bay, software engineer.",
 } = Astro.props;
+
+const personSchema = {
+	"@context": "https://schema.org",
+	"@type": "Person",
+	name: "Talha Bay",
+	alternateName: "talhus",
+	url: "https://talhus.dev",
+	email: "mailto:talhusdev@gmail.com",
+	jobTitle: "Software Engineer",
+	homeLocation: {
+		"@type": "Country",
+		name: "Finland",
+	},
+	sameAs: [
+		"https://github.com/talhus",
+		"https://www.linkedin.com/in/talhus/",
+	],
+	knowsAbout: [
+		"Go",
+		"TypeScript",
+		"C#",
+		"PostgreSQL",
+		"Redis",
+		"RabbitMQ",
+		"React",
+		"Next.js",
+		"Astro",
+		"Docker",
+		"Linux",
+	],
+};
 ---
 
 <!doctype html>
@@ -26,6 +57,7 @@ const {
 			href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap"
 			rel="stylesheet"
 		/>
+		<script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
 	</head>
 	<body>
 		<div class="page-column">
