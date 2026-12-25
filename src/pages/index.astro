@@ -1,0 +1,419 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import { projects } from "../data/projects";
+
+const articles = (await getCollection("articles", ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+	month: "short",
+	year: "numeric",
+	timeZone: "UTC",
+});
+
+const toolGroups = [
+	{
+		label: "Languages",
+		items: "Go, TypeScript, C#, JavaScript",
+	},
+	{
+		label: "Backend & Data",
+		items: "PostgreSQL, Redis, RabbitMQ, Gin, Node.js",
+	},
+	{
+		label: "Frontend",
+		items: "React, Next.js, Astro, Tailwind CSS",
+	},
+	{
+		label: "Infrastructure",
+		items: "Linux, Docker, GitHub Actions",
+	},
+];
+
+const contactLinks = [
+	{
+		label: "Email",
+		href: "mailto:talhusdev@gmail.com",
+		external: false,
+	},
+	{
+		label: "GitHub",
+		href: "https://github.com/talhus",
+		external: true,
+	},
+	{
+		label: "LinkedIn",
+		href: "https://www.linkedin.com/in/talhus/",
+		external: true,
+	},
+];
+---
+
+<Layout
+	title="Talha Bay"
+	description="Curious software engineer based in Finland. Building things, breaking them, and making them reliable."
+>
+	<header class="intro">
+		<p class="mono path-label">~/talha</p>
+		<h1>Talha Bay</h1>
+		<p class="bio">
+			I’m a curious software engineer based in Finland. I like to build things, break them, and
+			make them reliable.
+		</p>
+		<p class="bio">
+			Most of my work revolves around transactional integrity, clean domain boundaries, and keeping
+			distributed systems predictable when things go wrong.
+		</p>
+		<p class="bio personality">
+			My favorite bugs are the ones that only happen under concurrent load.
+		</p>
+	</header>
+
+	<section class="section" aria-labelledby="projects-heading">
+		<h2 id="projects-heading">Selected projects</h2>
+		<ul class="project-list">
+			{
+				projects.map((project) => {
+					const noteId = `note-${project.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+					return (
+						<li class="project-item">
+							<div class="project-row">
+								<a
+									class="project-link"
+									href={project.url}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									{project.name}
+								</a>
+								<span class="project-desc"> — {project.description}</span>
+								<button
+									type="button"
+									class="note-toggle mono"
+									aria-expanded="false"
+									aria-controls={noteId}
+									aria-label={`Toggle note for ${project.name}`}
+								>
+									+
+								</button>
+							</div>
+							<p id={noteId} class="project-note" hidden>
+								{project.note}
+							</p>
+						</li>
+					);
+				})
+			}
+		</ul>
+	</section>
+
+	<section class="section" aria-labelledby="tools-heading">
+		<h2 id="tools-heading">Tools I reach for</h2>
+		<dl class="tools-list">
+			{
+				toolGroups.map((group) => (
+					<div class="tool-group">
+						<dt class="tool-label mono">{group.label}</dt>
+						<dd class="tool-items">{group.items}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</section>
+
+	<section class="section" aria-labelledby="articles-heading">
+		<h2 id="articles-heading">Articles</h2>
+		{
+			articles.length > 0 ? (
+				<ul class="article-list">
+					{articles.map((entry) => {
+						const isExternal = Boolean(entry.data.externalUrl);
+						const href = entry.data.externalUrl ?? `/articles/${entry.id}`;
+						return (
+							<li class="article-item">
+								<a
+									class="article-link"
+									href={href}
+									target={isExternal ? "_blank" : undefined}
+									rel={isExternal ? "noopener noreferrer" : undefined}
+								>
+									{entry.data.title}
+									{isExternal && <span class="external-arrow" aria-hidden="true"> ↗</span>}
+								</a>
+								<time
+									class="article-date mono"
+									datetime={entry.data.date.toISOString().slice(0, 10)}
+								>
+									{dateFormatter.format(entry.data.date)}
+								</time>
+							</li>
+						);
+					})}
+				</ul>
+			) : (
+				<p class="articles-empty mono">Nothing published yet.</p>
+			)
+		}
+	</section>
+
+	<section class="section" aria-labelledby="contact-heading">
+		<h2 id="contact-heading">Get in touch</h2>
+		<p class="contact-copy">
+			I’m always up for talking about backend architecture, Go, or interesting engineering
+			problems—and open to good opportunities.
+		</p>
+		<nav class="contact-links mono" aria-label="Contact links">
+			{
+				contactLinks.map((link) => (
+					<a
+						href={link.href}
+						target={link.external ? "_blank" : undefined}
+						rel={link.external ? "noopener noreferrer" : undefined}
+					>
+						{link.label}
+						{link.external && <span class="link-arrow" aria-hidden="true"> ↗</span>}
+					</a>
+				))
+			}
+		</nav>
+	</section>
+</Layout>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>(".note-toggle").forEach((button) => {
+		button.addEventListener("click", () => {
+			const noteId = button.getAttribute("aria-controls");
+			if (!noteId) return;
+			const note = document.getElementById(noteId);
+			if (!note) return;
+
+			const isExpanded = button.getAttribute("aria-expanded") === "true";
+			button.setAttribute("aria-expanded", String(!isExpanded));
+			button.textContent = isExpanded ? "+" : "−";
+			note.hidden = isExpanded;
+		});
+	});
+</script>
+
+<style>
+	.intro {
+		margin-bottom: 3.75rem;
+	}
+
+	.path-label {
+		margin: 0 0 1.25rem;
+		font-size: 0.875rem;
+		color: var(--muted, #bcbcbc);
+	}
+
+	h1 {
+		margin: 0 0 1.75rem;
+		font-family: var(--font-serif, "Source Serif 4", Georgia, serif);
+		font-size: clamp(2.5rem, 6vw, 3.5rem);
+		font-weight: 400;
+		line-height: 1.12;
+		letter-spacing: -0.02em;
+		color: var(--fg, #f2f2f2);
+	}
+
+	.contact-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.35rem;
+		font-size: 0.875rem;
+		margin: 0;
+	}
+
+	.link-arrow {
+		color: var(--muted, #bcbcbc);
+		font-size: 0.85em;
+	}
+
+	.bio {
+		margin: 0 0 1.25rem;
+		font-family: var(--font-serif, "Source Serif 4", Georgia, serif);
+		font-size: 1.25rem;
+		line-height: 1.65;
+		color: var(--fg, #f2f2f2);
+	}
+
+	.bio:last-child {
+		margin-bottom: 0;
+	}
+
+	.personality {
+		font-style: italic;
+		color: var(--muted, #bcbcbc);
+	}
+
+	.section {
+		margin-top: 3.5rem;
+	}
+
+	h2 {
+		margin: 0 0 1.25rem;
+		font-family: var(--font-serif, "Source Serif 4", Georgia, serif);
+		font-size: 1.5rem;
+		font-weight: 400;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+		color: var(--fg, #f2f2f2);
+	}
+
+	.project-list,
+	.article-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.project-item {
+		margin-bottom: 1.15rem;
+	}
+
+	.project-item:last-child {
+		margin-bottom: 0;
+	}
+
+	.project-row {
+		font-family: var(--font-serif, "Source Serif 4", Georgia, serif);
+		font-size: 1.1875rem;
+		line-height: 1.6;
+	}
+
+	.project-link,
+	.article-link,
+	.contact-links a {
+		color: var(--fg, #f2f2f2);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 4px;
+		text-decoration-color: rgba(242, 242, 242, 0.45);
+		transition: text-decoration-color 0.15s ease, opacity 0.15s ease;
+	}
+
+	.project-link:hover,
+	.article-link:hover,
+	.contact-links a:hover {
+		text-decoration-color: var(--fg, #f2f2f2);
+	}
+
+	.project-link:focus-visible,
+	.article-link:focus-visible,
+	.contact-links a:focus-visible,
+	.note-toggle:focus-visible {
+		outline: 2px solid var(--fg, #f2f2f2);
+		outline-offset: 3px;
+		border-radius: 2px;
+	}
+
+	.project-desc {
+		color: var(--muted, #bcbcbc);
+	}
+
+	.note-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		margin-left: 0.45rem;
+		padding: 0 0.35rem;
+		min-width: 1.4rem;
+		height: 1.4rem;
+		vertical-align: baseline;
+		font-size: 0.875rem;
+		line-height: 1;
+		color: var(--muted, #bcbcbc);
+		background: transparent;
+		border: 1px solid rgba(242, 242, 242, 0.22);
+		border-radius: 2px;
+		cursor: pointer;
+		transition: color 0.15s ease, border-color 0.15s ease;
+	}
+
+	.note-toggle:hover {
+		color: var(--fg, #f2f2f2);
+		border-color: rgba(242, 242, 242, 0.55);
+	}
+
+	.project-note {
+		margin: 0.65rem 0 0.25rem 0.125rem;
+		padding-left: 1rem;
+		border-left: 1px solid rgba(242, 242, 242, 0.2);
+		font-family: var(--font-serif, "Source Serif 4", Georgia, serif);
+		font-size: 1.0625rem;
+		line-height: 1.6;
+		color: var(--muted, #bcbcbc);
+	}
+
+	.project-note[hidden] {
+		display: none;
+	}
+
+	.tools-list {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+
+	.tool-label {
+		margin: 0 0 0.2rem;
+		font-size: 0.875rem;
+		color: var(--muted, #bcbcbc);
+	}
+
+	.tool-items {
+		margin: 0;
+		font-family: var(--font-serif, "Source Serif 4", Georgia, serif);
+		font-size: 1.1875rem;
+		line-height: 1.55;
+		color: var(--fg, #f2f2f2);
+	}
+
+	.article-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+	}
+
+	.article-item {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+	}
+
+	.article-link {
+		font-family: var(--font-serif, "Source Serif 4", Georgia, serif);
+		font-size: 1.1875rem;
+		line-height: 1.5;
+	}
+
+	.external-arrow {
+		color: var(--muted, #bcbcbc);
+		font-size: 0.9em;
+	}
+
+	.article-date {
+		font-size: 0.875rem;
+		color: var(--muted, #bcbcbc);
+		white-space: nowrap;
+	}
+
+	.articles-empty {
+		margin: 0;
+		font-size: 0.875rem;
+		color: var(--muted, #bcbcbc);
+	}
+
+	.contact-copy {
+		margin: 0 0 1.15rem;
+		font-family: var(--font-serif, "Source Serif 4", Georgia, serif);
+		font-size: 1.1875rem;
+		line-height: 1.65;
+		color: var(--fg, #f2f2f2);
+	}
+</style>
